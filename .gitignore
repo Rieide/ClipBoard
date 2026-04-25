@@ -1,0 +1,26 @@
+## Build results
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+## Visual Studio
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Runtime data (generated at runtime)
+data/
+*.db
+settings.json
+
+## OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Misc
+nul

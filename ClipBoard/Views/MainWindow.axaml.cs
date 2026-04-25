@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Layout;
 using ClipBoard.ViewModels;
 
@@ -21,10 +22,21 @@ public partial class MainWindow : Window
         InitializeComponent();
         _mainGrid = this.FindControl<Grid>("MainGrid");
         Loaded += OnLoaded;
+        ExtendClientAreaTitleBarHeightHint = -1;
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
+        var titleBar = this.FindControl<Border>("TitleBarBorder");
+        if (titleBar != null)
+        {
+            titleBar.PointerPressed += (s, ev) =>
+            {
+                if (ev.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                    BeginMoveDrag(ev);
+            };
+        }
+
         if (DataContext is MainWindowViewModel vm)
         {
             vm.DialogRequested += async (title, prompt, onConfirm) =>
@@ -179,6 +191,11 @@ public partial class MainWindow : Window
 
         dialog.Content = panel;
         await dialog.ShowDialog(this);
+    }
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e)

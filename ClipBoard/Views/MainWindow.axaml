@@ -13,7 +13,7 @@
 
     <DockPanel>
         <!-- Title Bar -->
-        <Border Classes="title-bar" DockPanel.Dock="Top">
+        <Border x:Name="TitleBarBorder" Classes="title-bar" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                 <TextBlock Grid.Column="0" Text="ClipBoard"
                            FontSize="13" FontWeight="SemiBold"
@@ -44,6 +44,12 @@
                                       ToolTip.Tip="切换日间/夜间模式"/>
                     </StackPanel>
                 </StackPanel>
+
+                <Button Grid.Column="3" Classes="icon-btn"
+                        ToolTip.Tip="最小化" Click="OnMinimizeClick"
+                        Foreground="#FFFFFFCC" Width="36" Height="28" Padding="0">
+                    <TextBlock Text="─" FontSize="12"/>
+                </Button>
 
                 <Button Grid.Column="4" Classes="icon-btn"
                         ToolTip.Tip="关闭" Click="OnCloseClick"

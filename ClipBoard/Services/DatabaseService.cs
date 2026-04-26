@@ -255,11 +255,33 @@ public sealed class DatabaseService
     {
         var ws = GetWorkspaceById(workspaceId);
         if (ws == null) return;
-        using var conn = OpenWs(ws.Name);
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "DELETE FROM clips WHERE id = $id";
-        cmd.Parameters.AddWithValue("$id", clipId);
-        cmd.ExecuteNonQuery();
+
+        string? imageRelPath;
+        using (var conn = OpenWs(ws.Name))
+        {
+            using (var sel = conn.CreateCommand())
+            {
+                sel.CommandText = "SELECT image_path FROM clips WHERE id = $id";
+                sel.Parameters.AddWithValue("$id", clipId);
+                using var reader = sel.ExecuteReader();
+                imageRelPath = reader.Read() && !reader.IsDBNull(0) ? reader.GetString(0) : null;
+            }
+
+            using var del = conn.CreateCommand();
+            del.CommandText = "DELETE FROM clips WHERE id = $id";
+            del.Parameters.AddWithValue("$id", clipId);
+            del.ExecuteNonQuery();
+        }
+
+        if (!string.IsNullOrEmpty(imageRelPath))
+        {
+            try
+            {
+                var fullPath = Path.Combine(AppPaths.GetWorkspaceDir(ws.Name), imageRelPath);
+                if (File.Exists(fullPath)) File.Delete(fullPath);
+            }
+            catch { }
+        }
     }
 
     private Workspace? GetWorkspaceById(int id)

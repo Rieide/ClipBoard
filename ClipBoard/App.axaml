@@ -1,5 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
              x:Class="ClipBoard.App"
              xmlns:local="using:ClipBoard"
              RequestedThemeVariant="Light">
@@ -13,273 +15,284 @@
             <ResourceDictionary.ThemeDictionaries>
                 <!-- Light Theme -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBgBrush">#FFFFFF</SolidColorBrush>
-                    <SolidColorBrush x:Key="SideBarBgBrush">#F3F3F3</SolidColorBrush>
-                    <SolidColorBrush x:Key="MainContentBgBrush">#FFFFFF</SolidColorBrush>
-                    <SolidColorBrush x:Key="StatusBarBgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBarBgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBarFgBrush">#FFFFFF</SolidColorBrush>
-                    <SolidColorBrush x:Key="StatusBarFgBrush">#FFFFFFDD</SolidColorBrush>
-                    <SolidColorBrush x:Key="SectionHeaderFgBrush">#666666</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemFgBrush">#333333</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemHoverBgBrush">#E8E8E8</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemSelectedBgBrush">#22007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemSelectedFgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnFgBrush">#666666</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnHoverBgBrush">#E8E8E8</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnHoverFgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="SplitterBgBrush">#E0E0E0</SolidColorBrush>
-                    <SolidColorBrush x:Key="PlaceholderFgBrush">#AAAAAA</SolidColorBrush>
-                    <SolidColorBrush x:Key="BadgeBgBrush">#22007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="BadgeFgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="DividerBrush">#E0E0E0</SolidColorBrush>
-                    <SolidColorBrush x:Key="IndicatorActiveFgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="IndicatorInactiveFgBrush">#AAAAAA</SolidColorBrush>
+                    <SolidColorBrush x:Key="SideBarBgBrush" Color="#12000000"/>
+                    <SolidColorBrush x:Key="MainContentBgBrush" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ToolbarBgBrush" Color="Transparent"/>
+
+                    <SolidColorBrush x:Key="StatusBarBgBrush" Color="#0F000000"/>
+                    <SolidColorBrush x:Key="StatusBarFgBrush" Color="#605E5C"/>
+
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#B8FFFFFF"/>
+                    <SolidColorBrush x:Key="CardHoverBgBrush" Color="#E0FFFFFF"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#1A000000"/>
+
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1F1F1F"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#605E5C"/>
+                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8886"/>
+
+                    <SolidColorBrush x:Key="SubtleHoverBgBrush" Color="#0A000000"/>
+                    <SolidColorBrush x:Key="SubtlePressedBgBrush" Color="#15000000"/>
+                    <SolidColorBrush x:Key="SelectedBgBrush" Color="#150078D4"/>
+
+                    <SolidColorBrush x:Key="DividerBrush" Color="#1A000000"/>
+                    <SolidColorBrush x:Key="BadgeBgBrush" Color="#0F000000"/>
+                    <SolidColorBrush x:Key="BadgeFgBrush" Color="#605E5C"/>
+
+                    <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C"/>
+                    <SolidColorBrush x:Key="DangerHoverBgBrush" Color="#15C42B1C"/>
                 </ResourceDictionary>
 
                 <!-- Dark Theme -->
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBgBrush">#1E1E1E</SolidColorBrush>
-                    <SolidColorBrush x:Key="SideBarBgBrush">#252526</SolidColorBrush>
-                    <SolidColorBrush x:Key="MainContentBgBrush">#1E1E1E</SolidColorBrush>
-                    <SolidColorBrush x:Key="StatusBarBgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBarBgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBarFgBrush">#FFFFFF</SolidColorBrush>
-                    <SolidColorBrush x:Key="StatusBarFgBrush">#FFFFFFDD</SolidColorBrush>
-                    <SolidColorBrush x:Key="SectionHeaderFgBrush">#BBBBBB</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemFgBrush">#CCCCCC</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemHoverBgBrush">#2A2D2E</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemSelectedBgBrush">#33007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="WsItemSelectedFgBrush">#4FC1FF</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnFgBrush">#AAAAAA</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnHoverBgBrush">#2A2D2E</SolidColorBrush>
-                    <SolidColorBrush x:Key="ActionBtnHoverFgBrush">#4FC1FF</SolidColorBrush>
-                    <SolidColorBrush x:Key="SplitterBgBrush">#3C3C3C</SolidColorBrush>
-                    <SolidColorBrush x:Key="PlaceholderFgBrush">#555555</SolidColorBrush>
-                    <SolidColorBrush x:Key="BadgeBgBrush">#33007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="BadgeFgBrush">#4FC1FF</SolidColorBrush>
-                    <SolidColorBrush x:Key="DividerBrush">#3C3C3C</SolidColorBrush>
-                    <SolidColorBrush x:Key="IndicatorActiveFgBrush">#007ACC</SolidColorBrush>
-                    <SolidColorBrush x:Key="IndicatorInactiveFgBrush">#666666</SolidColorBrush>
+                    <SolidColorBrush x:Key="SideBarBgBrush" Color="#14FFFFFF"/>
+                    <SolidColorBrush x:Key="MainContentBgBrush" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ToolbarBgBrush" Color="Transparent"/>
+
+                    <SolidColorBrush x:Key="StatusBarBgBrush" Color="#1AFFFFFF"/>
+                    <SolidColorBrush x:Key="StatusBarFgBrush" Color="#C8C6C4"/>
+
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#1AFFFFFF"/>
+                    <SolidColorBrush x:Key="CardHoverBgBrush" Color="#26FFFFFF"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#15FFFFFF"/>
+
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C8C6C4"/>
+                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#979593"/>
+
+                    <SolidColorBrush x:Key="SubtleHoverBgBrush" Color="#15FFFFFF"/>
+                    <SolidColorBrush x:Key="SubtlePressedBgBrush" Color="#26FFFFFF"/>
+                    <SolidColorBrush x:Key="SelectedBgBrush" Color="#264CC2FF"/>
+
+                    <SolidColorBrush x:Key="DividerBrush" Color="#26FFFFFF"/>
+                    <SolidColorBrush x:Key="BadgeBgBrush" Color="#1AFFFFFF"/>
+                    <SolidColorBrush x:Key="BadgeFgBrush" Color="#C8C6C4"/>
+
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FF99A4"/>
+                    <SolidColorBrush x:Key="DangerHoverBgBrush" Color="#26FF99A4"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <sty:FluentAvaloniaTheme PreferUserAccentColor="True"/>
 
-        <Style Selector="Window">
-            <Setter Property="Background" Value="{DynamicResource AppBgBrush}"/>
-            <Setter Property="TransparencyLevelHint" Value="AcrylicBlur"/>
-            <Setter Property="ExtendClientAreaToDecorationsHint" Value="True"/>
-            <Setter Property="ExtendClientAreaChromeHints" Value="NoChrome"/>
-            <Setter Property="ExtendClientAreaTitleBarHeightHint" Value="-1"/>
+        <!-- FontIcon: force system Segoe Fluent Icons (Win11) / MDL2 Assets (Win10 fallback)
+             so glyphs outside FluentAvalonia's bundled subset render correctly -->
+        <Style Selector="ui|FontIcon">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons,Segoe MDL2 Assets"/>
         </Style>
 
-        <Style Selector="Border.activity-bar">
-            <Setter Property="Background" Value="#333333"/>
-            <Setter Property="Width" Value="48"/>
-        </Style>
-
+        <!-- Sidebar / surfaces (no hard right border — layered Mica handles separation) -->
         <Style Selector="Border.side-bar">
             <Setter Property="Background" Value="{DynamicResource SideBarBgBrush}"/>
         </Style>
-
         <Style Selector="Border.main-content">
             <Setter Property="Background" Value="{DynamicResource MainContentBgBrush}"/>
         </Style>
 
-        <Style Selector="Border.title-bar">
-            <Setter Property="Background" Value="{DynamicResource TitleBarBgBrush}"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="12,0"/>
-        </Style>
-
+        <!-- Status bar -->
         <Style Selector="Border.status-bar">
             <Setter Property="Background" Value="{DynamicResource StatusBarBgBrush}"/>
-            <Setter Property="Height" Value="24"/>
-            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
         </Style>
 
+        <!-- Section header -->
         <Style Selector="TextBlock.section-header">
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource SectionHeaderFgBrush}"/>
-            <Setter Property="Margin" Value="12,10,12,4"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="Margin" Value="14,12,12,8"/>
         </Style>
 
+        <!-- Workspace list -->
         <Style Selector="ListBox.ws-list">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="4,0"/>
-            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="6,0"/>
         </Style>
-
-        <Style Selector="ListBoxItem.ws-item">
-            <Setter Property="Padding" Value="8,6"/>
+        <Style Selector="ListBox.ws-list ListBoxItem">
+            <Setter Property="Padding" Value="10,6"/>
             <Setter Property="Margin" Value="0,1"/>
             <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Foreground" Value="{DynamicResource WsItemFgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="MinHeight" Value="32"/>
+        </Style>
+        <Style Selector="ListBox.ws-list ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="ListBox.ws-list ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedBgBrush}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="ListBox.ws-list ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedBgBrush}"/>
+            <Setter Property="CornerRadius" Value="4"/>
         </Style>
 
-        <Style Selector="ListBoxItem.ws-item:pointerover /template/ Border#PART_LayoutRoot">
-            <Setter Property="Background" Value="{DynamicResource WsItemHoverBgBrush}"/>
-        </Style>
-        <Style Selector="ListBoxItem.ws-item:selected /template/ Border#PART_LayoutRoot">
-            <Setter Property="Background" Value="{DynamicResource WsItemSelectedBgBrush}"/>
-        </Style>
-        <Style Selector="ListBoxItem.ws-item:selected">
-            <Setter Property="Foreground" Value="{DynamicResource WsItemSelectedFgBrush}"/>
-        </Style>
-
-        <Style Selector="Button.icon-btn">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#999999"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0,2"/>
-            <Setter Property="Width" Value="48"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="CornerRadius" Value="0"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-        <Style Selector="Button.icon-btn:pointerover">
-            <Setter Property="Background" Value="#4C4C4C"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-        </Style>
-        <Style Selector="Button.icon-btn.active">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#007ACC"/>
-            <Setter Property="BorderThickness" Value="2,0,0,0"/>
-        </Style>
-
+        <!-- Sidebar action buttons (subtle Fluent, hover only) -->
         <Style Selector="Button.action-btn">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource ActionBtnFgBrush}"/>
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="Margin" Value="2,1"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,1"/>
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="30"/>
         </Style>
-        <Style Selector="Button.action-btn:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ActionBtnHoverBgBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ActionBtnHoverFgBrush}"/>
+        <Style Selector="Button.action-btn /template/ ContentPresenter">
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="Button.action-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="Button.action-btn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtlePressedBgBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         </Style>
 
+        <!-- Splitter — invisible by default, fills its column (6px) to give a comfortable hit target.
+             Background transparent keeps the layout visually clean; hover/drag give visual feedback. -->
         <Style Selector="GridSplitter.v-splitter">
-            <Setter Property="Width" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource SplitterBgBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="GridSplitter.v-splitter:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
+        </Style>
+        <Style Selector="GridSplitter.v-splitter:pressed">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight2}"/>
         </Style>
 
+        <!-- Empty placeholder -->
         <Style Selector="TextBlock.placeholder">
-            <Setter Property="Foreground" Value="{DynamicResource PlaceholderFgBrush}"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
+        <!-- Clip count badge -->
         <Style Selector="Border.badge">
             <Setter Property="Background" Value="{DynamicResource BadgeBgBrush}"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="7,1"/>
+            <Setter Property="MinWidth" Value="22"/>
+        </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BadgeFgBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
-        <!-- iOS-style ToggleSwitch: completely override with custom template -->
-        <Style Selector="ToggleSwitch.ios-toggle">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border x:Name="PART_Track"
-                            Width="42" Height="24" CornerRadius="12"
-                            Background="#999999"
-                            BoxShadow="0 0 0 1 #00000033">
-                        <Panel x:Name="PART_MovingKnobs">
-                            <Border x:Name="PART_Thumb"
-                                    Width="20" Height="20" CornerRadius="10"
-                                    Background="#FFFFFF"
-                                    BoxShadow="0 1 3 0 #00000044"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Margin="2,0"/>
-                        </Panel>
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="ToggleSwitch.ios-toggle:checked /template/ Border#PART_Track">
-            <Setter Property="Background" Value="#34C759"/>
-            <Setter Property="BoxShadow" Value="0 0 0 1 #00000022, 0 1 3 0 #34C75955"/>
-        </Style>
-        <Style Selector="ToggleSwitch.ios-toggle:checked /template/ Border#PART_Thumb">
-            <Setter Property="Margin" Value="20,0,2,0"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
-
-        <!-- Content Toolbar -->
+        <!-- Toolbar -->
         <Style Selector="Border.content-toolbar">
-            <Setter Property="Background" Value="{DynamicResource SideBarBgBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ToolbarBgBrush}"/>
             <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SplitterBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="MinHeight" Value="40"/>
         </Style>
 
+        <!-- Toolbar buttons -->
         <Style Selector="Button.toolbar-btn">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource ActionBtnFgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="Padding" Value="10,4"/>
             <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SplitterBgBrush}"/>
-            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="28"/>
         </Style>
-        <Style Selector="Button.toolbar-btn:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ActionBtnHoverBgBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ActionBtnHoverFgBrush}"/>
+        <Style Selector="Button.toolbar-btn /template/ ContentPresenter">
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="Button.toolbar-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
+        </Style>
+        <Style Selector="Button.toolbar-btn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtlePressedBgBrush}"/>
         </Style>
 
-        <!-- Clip Card -->
+        <!-- Clip card -->
         <Style Selector="Border.clip-card">
-            <Setter Property="Background" Value="{DynamicResource SideBarBgBrush}"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="12,10,10,10"/>
-            <Setter Property="BoxShadow" Value="0 1 3 0 #0A000000"/>
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Style.Animations>
+                <!-- Entry animation: fades in while sliding up into place.
+                     Plays once per element load (new clip captured / workspace switch / sort toggle). -->
+                <Animation Duration="0:0:0.32" FillMode="Forward" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0"/>
+                        <Setter Property="TranslateTransform.Y" Value="14"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1"/>
+                        <Setter Property="TranslateTransform.Y" Value="0"/>
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
         </Style>
         <Style Selector="Border.clip-card:pointerover">
-            <Setter Property="BoxShadow" Value="0 2 6 0 #15000000"/>
+            <Setter Property="Background" Value="{DynamicResource CardHoverBgBrush}"/>
         </Style>
 
-        <!-- Card Action Button -->
+        <!-- Card action button (Copy / Del) -->
         <Style Selector="Button.card-action-btn">
-            <Setter Property="Background" Value="#007ACC18"/>
-            <Setter Property="Foreground" Value="#007ACC"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="Padding" Value="10,4"/>
             <Setter Property="MinWidth" Value="0"/>
-            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="MinHeight" Value="26"/>
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontSize" Value="11"/>
         </Style>
-        <Style Selector="Button.card-action-btn:pointerover">
-            <Setter Property="Background" Value="#007ACC30"/>
+        <Style Selector="Button.card-action-btn /template/ ContentPresenter">
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="Button.card-action-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="Button.card-action-btn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtlePressedBgBrush}"/>
         </Style>
         <Style Selector="Button.card-action-btn-danger">
-            <Setter Property="Foreground" Value="#E55"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
         </Style>
-        <Style Selector="Button.card-action-btn-danger:pointerover">
-            <Setter Property="Background" Value="#E5555530"/>
+        <Style Selector="Button.card-action-btn-danger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerHoverBgBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}"/>
+        </Style>
+        <Style Selector="Button.card-action-btn-danger:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerHoverBgBrush}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}"/>
         </Style>
 
-        <!-- Clip Type Tag -->
+        <!-- Clip type tag (chip) -->
         <Style Selector="Border.clip-type-tag">
-            <Setter Property="Background" Value="#007ACC18"/>
-            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="{DynamicResource BadgeBgBrush}"/>
+            <Setter Property="CornerRadius" Value="3"/>
             <Setter Property="Padding" Value="6,1"/>
+        </Style>
+        <Style Selector="Border.clip-type-tag TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+
+        <!-- Settings flyout row -->
+        <Style Selector="Grid.settings-row">
+            <Setter Property="Margin" Value="10,8"/>
+            <Setter Property="MinWidth" Value="220"/>
         </Style>
     </Application.Styles>
 </Application>

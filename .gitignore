@@ -24,3 +24,6 @@ Desktop.ini
 
 ## Misc
 nul
+
+## Local tooling
+.claude/

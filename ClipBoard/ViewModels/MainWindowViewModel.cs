@@ -197,7 +197,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void NewWorkspace()
     {
-        ShowInputDialog("新建存储区", "名称：", name =>
+        ShowInputDialog("新建存储区", "存储区名称", name =>
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             name = name.Trim();
@@ -221,7 +221,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (SelectedWorkspace == null) return;
         var oldName = SelectedWorkspace.Name;
-        ShowInputDialog("重命名", $"新名称（原：{oldName}）：", newName =>
+        ShowInputDialog("重命名", $"重命名名称", newName =>
         {
             if (string.IsNullOrWhiteSpace(newName)) return;
             _db.RenameWorkspace(oldName, newName.Trim());
@@ -295,16 +295,16 @@ public partial class MainWindowViewModel : ViewModelBase
                     CreatedAt = ws.CreatedAt
                 }));
 
-            if (selectedId.HasValue)
-            {
-                var match = Workspaces.FirstOrDefault(w => w.Id == selectedId.Value);
-                if (match != null) SelectedWorkspace = match;
-            }
+            SelectedWorkspace = selectedId.HasValue
+                ? Workspaces.FirstOrDefault(w => w.Id == selectedId.Value)
+                : null;
         }
         finally
         {
             _isRefreshing = false;
         }
+
+        RefreshClips();
     }
 
     private void UpdateStatus()

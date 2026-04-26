@@ -1,0 +1,92 @@
+# ClipBoard 版本说明
+
+## v0.0.3-beta
+
+发布日期：2026-04-26
+
+### 新增
+
+- 预览区入场动画：新条目 / 工作区切换 / 排序切换时卡片淡入并轻微上滑，匹配 Win11 列表交互
+- 复制图片时同时写入 CF_DIBV5 与注册的 PNG 格式，覆盖 Word / PowerPoint / Paint / QQ / 浏览器 / 图像编辑器等绝大多数应用
+
+### 修复
+
+- 图片保存损坏：放弃手写的 DIB → PNG 编码（Adler32 / CRC / IHDR / IDAT 等），改由 Avalonia / Skia 解码 BMP 后再编码 PNG，确保产物为标准 PNG 文件
+- 复制图片到剪贴板后无法在主流应用粘贴的问题（原仅注册了 "PNG" 私有格式）
+- 删除图片条目时只移除数据库行、不清理本地文件
+- 删除最后一个工作区后预览区残留旧条目
+- 工作区列表下方分隔线偏粗、与 Win11 原生外观割裂
+
+### 变更
+
+- 前端整体重构为 Win11 Fluent 2 风格：引入 FluentAvalonia（AppWindow + Mica + ContentDialog + FontIcon），全部颜色迁移至 ThemeDictionaries Light/Dark token
+- 标题栏改用系统原生标题栏与系统按钮，移除自绘的最小化 / 关闭按钮与拖拽逻辑
+- 监听 / 夜间模式两个开关从标题栏迁出，集中到工具栏右侧设置 Flyout（标题 + 副标题 + 默认 ToggleSwitch）
+- 输入与确认弹窗改用 ContentDialog，自动跟随主题
+- 文件归位：`ClipBoard/ClipBoard/Services/SettingsService.cs` → `ClipBoard/Services/SettingsService.cs`，删除多余嵌套目录
+
+---
+
+## v0.0.2-beta
+
+发布日期：2026-04-26
+
+### 新增
+
+- 标题栏添加最小化按钮
+- 标题栏支持拖拽移动窗口
+- 剪贴内容预览区域：圆角卡片式展示，支持 Copy/Del 操作
+- 工具栏排序按钮（从新到旧 / 从旧到新）
+- iOS 风格 ToggleSwitch 开关（监听 / 夜间模式）
+- 日间/夜间主题持久化（settings.json）
+- 监听状态持久化
+
+### 修复
+
+- 剪贴卡片内布局溢出问题，改用三列 Grid 约束
+- 新剪贴内容进入后工作区选中状态丢失问题
+- SQLite Int64 类型转换异常
+- 排序文字初始化显示错误
+
+### 变更
+
+- 数据存储路径从 `~/.clipboard/` 改为程序目录下 `data/`
+- 每个 workspace 独立 `data.db` 文件，提升迁移能力
+- 图片复制改用 Win32 API 注册 PNG 格式直接写入剪贴板
+- PNG 生成使用 zlib 压缩，符合 PNG 标准
+
+---
+
+## v0.0.1-beta
+
+发布日期：2026-04-26
+
+### 初始发布
+
+**核心功能：**
+
+- 剪贴板实时监听（文本 + 图片），500ms 轮询间隔
+- SHA256 内容去重，避免重复记录
+- 图片自动捕获（DIB → PNG 转换），10MB 大小上限
+- 工作区（Workspace）管理：新建、重命名、删除、激活
+- 剪贴记录 SQLite 持久化存储
+- 导出工作区索引为 Markdown 文件
+- 打开工作区目录
+
+**界面：**
+
+- VS Code 风格现代平面设计
+- 蓝白色（日间）/ 深灰色（夜间）主题切换
+- Acrylic 磨砂半透明效果
+- 圆角卡片 UI
+- 两栏布局：工作区列表 | 剪贴内容预览区
+- 可拖拽分隔线调整列宽（有最小/最大限制）
+- 自定义标题栏 + 状态栏
+
+**技术栈：**
+
+- C# + Avalonia UI 11.3
+- MVVM 架构（CommunityToolkit.Mvvm）
+- SQLite（Microsoft.Data.Sqlite）
+- Win32 API 剪贴板操作
+- 单文件自包含发布（~98MB）

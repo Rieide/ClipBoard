@@ -1,126 +1,94 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:ClipBoard.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
-        x:Class="ClipBoard.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
-        Title="ClipBoard"
-        Width="900" Height="600"
-        MinWidth="760" MinHeight="480"
-        WindowStartupLocation="CenterScreen">
+<uiw:AppWindow xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:vm="using:ClipBoard.ViewModels"
+              xmlns:ui="using:FluentAvalonia.UI.Controls"
+              xmlns:uiw="using:FluentAvalonia.UI.Windowing"
+              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+              x:Class="ClipBoard.Views.MainWindow"
+              x:DataType="vm:MainWindowViewModel"
+              Title="ClipBoard"
+              Width="900" Height="600"
+              MinWidth="760" MinHeight="480"
+              Icon="/Assets/avalonia-logo.ico"
+              Background="Transparent"
+              TransparencyLevelHint="Mica,AcrylicBlur"
+              WindowStartupLocation="CenterScreen">
 
     <DockPanel>
-        <!-- Title Bar -->
-        <Border x:Name="TitleBarBorder" Classes="title-bar" DockPanel.Dock="Top">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-                <TextBlock Grid.Column="0" Text="ClipBoard"
-                           FontSize="13" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TitleBarFgBrush}"
-                           VerticalAlignment="Center" Margin="0,0,12,0"/>
-
-                <TextBlock Grid.Column="1"
-                           Text="{Binding ListeningIndicator}"
-                           FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}"
-                           VerticalAlignment="Center"/>
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal"
-                            VerticalAlignment="Center" Spacing="16" Margin="0,0,8,0">
-                    <StackPanel Orientation="Horizontal" Spacing="4"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="监听" FontSize="11"
-                                   Foreground="#FFFFFFCC" VerticalAlignment="Center"/>
-                        <ToggleSwitch Classes="ios-toggle"
-                                      IsChecked="{Binding IsListening, Mode=TwoWay}"
-                                      ToolTip.Tip="暂停/恢复监听"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="4"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="夜间" FontSize="11"
-                                   Foreground="#FFFFFFCC" VerticalAlignment="Center"/>
-                        <ToggleSwitch Classes="ios-toggle"
-                                      IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
-                                      ToolTip.Tip="切换日间/夜间模式"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <Button Grid.Column="3" Classes="icon-btn"
-                        ToolTip.Tip="最小化" Click="OnMinimizeClick"
-                        Foreground="#FFFFFFCC" Width="36" Height="28" Padding="0">
-                    <TextBlock Text="─" FontSize="12"/>
-                </Button>
-
-                <Button Grid.Column="4" Classes="icon-btn"
-                        ToolTip.Tip="关闭" Click="OnCloseClick"
-                        Foreground="#FFFFFFCC" Width="36" Height="28" Padding="0">
-                    <TextBlock Text="✕" FontSize="12"/>
-                </Button>
-            </Grid>
-        </Border>
-
         <!-- Status Bar -->
         <Border Classes="status-bar" DockPanel.Dock="Bottom">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Grid.Column="0" Text="{Binding StatusText}"
                            FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}"
-                           VerticalAlignment="Center"/>
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
                 <TextBlock Grid.Column="1" Text="{Binding ListeningIndicator}"
                            FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}"
-                           VerticalAlignment="Center"/>
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
             </Grid>
         </Border>
 
-        <!-- Main Layout: Side Bar | Splitter | Content -->
-        <Grid x:Name="MainGrid" ColumnDefinitions="220,1,*">
-            <!-- Column 0: Side Bar -->
-            <Border Classes="side-bar" Grid.Column="0" ClipToBounds="True">
-                <DockPanel Margin="0,0,0,0">
-                    <TextBlock Classes="section-header" DockPanel.Dock="Top"
-                               Text="EXPLORER - 存储区"/>
+        <!-- Main Layout: Sidebar | Splitter | Content -->
+        <Grid x:Name="MainGrid" ColumnDefinitions="220,6,*">
 
-                    <!-- Action Buttons (bottom) -->
-                    <StackPanel DockPanel.Dock="Bottom" Margin="4,4,4,8">
+            <!-- Sidebar -->
+            <Border Classes="side-bar" Grid.Column="0" ClipToBounds="True">
+                <DockPanel>
+                    <TextBlock Classes="section-header" DockPanel.Dock="Top"
+                               Text="工作区"/>
+
+                    <!-- Action buttons (bottom) -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="6,4,6,8">
                         <Button Classes="action-btn"
                                 Command="{Binding NewWorkspaceCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="+" FontSize="14" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE710;" FontSize="14"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="新建存储区" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="action-btn"
                                 Command="{Binding ActivateWorkspaceCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="▶" FontSize="10" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE768;" FontSize="13"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="激活" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="action-btn"
                                 Command="{Binding RenameWorkspaceCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="✎" FontSize="12" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE8AC;" FontSize="14"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="重命名" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="action-btn"
                                 Command="{Binding DeleteWorkspaceCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="✕" FontSize="12" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE74D;" FontSize="14"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="删除" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Border Height="1" Background="#E0E0E0" Margin="8,6"/>
+                        <Border Height="1" Background="{DynamicResource DividerBrush}"
+                                Margin="6,6"/>
                         <Button Classes="action-btn"
                                 Command="{Binding OpenDirectoryCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="📂" FontSize="11" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE8B7;" FontSize="14"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="打开目录" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Classes="action-btn"
                                 Command="{Binding ExportIndexCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="↗" FontSize="12" Width="16" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ui:FontIcon Glyph="&#xE72D;" FontSize="14"
+                                             VerticalAlignment="Center"/>
                                 <TextBlock Text="导出索引" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -132,25 +100,20 @@
                              SelectedItem="{Binding SelectedWorkspace}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:WorkspaceItemViewModel">
-                                <Grid ColumnDefinitions="14,*,Auto" Margin="0,0,4,0">
-                                    <TextBlock Grid.Column="0" Text="●"
-                                               FontSize="8" Foreground="#007ACC"
-                                               IsVisible="{Binding IsActive}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Center"/>
-                                    <TextBlock Grid.Column="0" Text="○"
-                                               FontSize="8" Foreground="#AAAAAA"
-                                               IsVisible="{Binding !IsActive}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Center"/>
+                                <Grid ColumnDefinitions="14,*,Auto" Margin="0,0,2,0">
+                                    <Ellipse Grid.Column="0" Width="6" Height="6"
+                                             Fill="{DynamicResource SystemAccentColor}"
+                                             IsVisible="{Binding IsActive}"
+                                             VerticalAlignment="Center"
+                                             HorizontalAlignment="Center"/>
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding Name}"
-                                               FontSize="12"
+                                               FontSize="13"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"/>
                                     <Border Grid.Column="2" Classes="badge">
                                         <TextBlock Text="{Binding ClipCount}"
-                                                   FontSize="10" Foreground="#007ACC"/>
+                                                   FontSize="10"/>
                                     </Border>
                                 </Grid>
                             </DataTemplate>
@@ -159,37 +122,89 @@
                 </DockPanel>
             </Border>
 
-            <!-- Column 1: Vertical Splitter -->
+            <!-- Splitter -->
             <GridSplitter Grid.Column="1" Classes="v-splitter"
                           ResizeDirection="Columns"
                           DragDelta="OnSplitterDragDelta"/>
 
-            <!-- Column 2: Main Content -->
-            <Border Classes="main-content" Grid.Column="2"
-                    MinWidth="320">
+            <!-- Main Content -->
+            <Border Classes="main-content" Grid.Column="2" MinWidth="320">
                 <DockPanel>
                     <!-- Toolbar -->
                     <Border Classes="content-toolbar" DockPanel.Dock="Top">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button Classes="toolbar-btn"
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- Sort -->
+                            <Button Grid.Column="0" Classes="toolbar-btn"
                                     Command="{Binding ToggleSortOrderCommand}"
                                     ToolTip.Tip="切换排序">
-                                <TextBlock Text="{Binding SortIcon}" FontSize="11"/>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ui:FontIcon Glyph="&#xE8CB;" FontSize="13"
+                                                 VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding SortIcon}" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
                             </Button>
-                        </StackPanel>
+
+                            <!-- Settings flyout (listening + dark mode toggles live here now) -->
+                            <Button Grid.Column="2" Classes="toolbar-btn"
+                                    ToolTip.Tip="设置"
+                                    Width="32" Padding="0">
+                                <ui:FontIcon Glyph="&#xE713;" FontSize="14"/>
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom"
+                                            ShowMode="Standard">
+                                        <StackPanel>
+                                            <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0" Spacing="2"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="剪贴板监听" FontSize="13"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="自动捕获文本与图片"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                </StackPanel>
+                                                <ToggleSwitch Grid.Column="1"
+                                                              OnContent="" OffContent=""
+                                                              IsChecked="{Binding IsListening, Mode=TwoWay}"
+                                                              VerticalAlignment="Center"
+                                                              Margin="12,0,0,0"/>
+                                            </Grid>
+
+                                            <Border Height="1"
+                                                    Background="{DynamicResource DividerBrush}"
+                                                    Margin="10,2"/>
+
+                                            <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0" Spacing="2"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="夜间模式" FontSize="13"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="切换日间 / 夜间主题"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                </StackPanel>
+                                                <ToggleSwitch Grid.Column="1"
+                                                              OnContent="" OffContent=""
+                                                              IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
+                                                              VerticalAlignment="Center"
+                                                              Margin="12,0,0,0"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
                     </Border>
 
-                    <!-- Clip List / Empty Hint -->
+                    <!-- Clip cards -->
                     <Panel>
-                        <!-- Empty hint -->
                         <TextBlock Classes="placeholder"
                                    Text="{Binding EmptyHint}"
                                    IsVisible="{Binding !HasClips}"/>
 
-                        <!-- Scrollable Clip Cards -->
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
-                                      Padding="12,8"
+                                      Padding="14,10"
                                       IsVisible="{Binding HasClips}">
                             <ItemsControl ItemsSource="{Binding Clips}">
                                 <ItemsControl.ItemTemplate>
@@ -198,19 +213,19 @@
                                                 ClipToBounds="True">
                                             <Grid RowDefinitions="Auto,Auto"
                                                   ColumnDefinitions="Auto,1*,Auto">
-                                                <!-- Row 0: type tag | timestamp | buttons -->
                                                 <Border Grid.Column="0" Grid.Row="0"
                                                         Classes="clip-type-tag"
                                                         HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
                                                         Margin="0,0,8,0">
                                                     <TextBlock Text="{Binding Type}"
-                                                               FontSize="10" FontWeight="Medium"
-                                                               Foreground="#007ACC"/>
+                                                               FontSize="10"
+                                                               FontWeight="Medium"/>
                                                 </Border>
                                                 <TextBlock Grid.Column="1" Grid.Row="0"
                                                            Text="{Binding CreatedAt}"
                                                            FontSize="10"
-                                                           Foreground="{DynamicResource PlaceholderFgBrush}"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"
                                                            VerticalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis"/>
                                                 <StackPanel Grid.Column="2" Grid.Row="0"
@@ -218,28 +233,26 @@
                                                             Margin="6,0,0,0">
                                                     <Button Classes="card-action-btn"
                                                             Command="{Binding CopyCommand}"
-                                                            ToolTip.Tip="复制"
-                                                            MinWidth="0" Padding="6,2">
-                                                        <TextBlock Text="Copy" FontSize="10"/>
+                                                            ToolTip.Tip="复制">
+                                                        <TextBlock Text="复制" FontSize="11"/>
                                                     </Button>
                                                     <Button Classes="card-action-btn card-action-btn-danger"
                                                             Command="{Binding DeleteCommand}"
-                                                            ToolTip.Tip="删除"
-                                                            MinWidth="0" Padding="6,2">
-                                                        <TextBlock Text="Del" FontSize="10"/>
+                                                            ToolTip.Tip="删除">
+                                                        <TextBlock Text="删除" FontSize="11"/>
                                                     </Button>
                                                 </StackPanel>
 
-                                                <!-- Row 1: preview text -->
-                                                <TextBlock Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1"
+                                                <TextBlock Grid.Column="0" Grid.ColumnSpan="3"
+                                                           Grid.Row="1"
                                                            Text="{Binding Preview}"
                                                            FontSize="12"
                                                            TextWrapping="Wrap"
                                                            MaxHeight="60"
                                                            TextTrimming="WordEllipsis"
                                                            LineHeight="18"
-                                                           Margin="0,6,0,0"
-                                                           Foreground="{DynamicResource WsItemFgBrush}"/>
+                                                           Margin="0,8,0,0"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -251,4 +264,4 @@
             </Border>
         </Grid>
     </DockPanel>
-</Window>
+</uiw:AppWindow>

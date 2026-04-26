@@ -42,4 +42,5 @@ public sealed class AppSettings
 {
     public bool IsDarkMode { get; set; }
     public bool IsListening { get; set; } = true;
+    public bool AutoCheckUpdate { get; set; } = true;
 }

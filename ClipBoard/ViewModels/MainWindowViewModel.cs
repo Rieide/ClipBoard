@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,6 +20,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly ClipboardWatcher _watcher;
     private readonly SettingsService _settingsService;
     private readonly ThemeService _themeService;
+    private readonly UpdateCheckService _updater;
 
     [ObservableProperty] private ObservableCollection<WorkspaceItemViewModel> _workspaces = [];
     [ObservableProperty] private WorkspaceItemViewModel? _selectedWorkspace;
@@ -31,6 +33,19 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string _sortIcon = "从新到旧";
     [ObservableProperty] private string _emptyHint = "选择一个工作区以查看记录";
     [ObservableProperty] private bool _hasClips;
+    [ObservableProperty] private bool _isSettingsView;
+
+    [ObservableProperty] private string _currentVersion = "0.0.0";
+    [ObservableProperty] private string _latestVersion = "—";
+    [ObservableProperty] private string _updateStatusText = "";
+    [ObservableProperty] private bool _hasUpdate;
+    [ObservableProperty] private bool _isCheckingUpdate;
+    [ObservableProperty] private bool _autoCheckUpdate = true;
+    private string? _latestReleaseUrl;
+
+    public bool ShowEmptyHint => !IsSettingsView && !HasClips;
+    public bool ShowClipList  => !IsSettingsView && HasClips;
+    public bool ShowClipToolbar => !IsSettingsView;
 
     private bool _isRefreshing;
 
@@ -46,8 +61,13 @@ public partial class MainWindowViewModel : ViewModelBase
         var settings = _settingsService.Load();
         IsDarkMode = settings.IsDarkMode;
         IsListening = settings.IsListening;
+        AutoCheckUpdate = settings.AutoCheckUpdate;
 
         _themeService.ApplyTheme(IsDarkMode);
+
+        _updater = new UpdateCheckService();
+        var ver = Assembly.GetExecutingAssembly().GetName().Version;
+        CurrentVersion = ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "0.0.0";
 
         _watcher = new ClipboardWatcher(_db);
         _watcher.OnClipCaptured += OnClipCaptured;
@@ -64,6 +84,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
         RefreshWorkspaces();
         UpdateStatus();
+
+        if (AutoCheckUpdate)
+            _ = CheckForUpdateAsync(silent: true);
     }
 
     partial void OnIsDarkModeChanged(bool value)
@@ -87,7 +110,71 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnSelectedWorkspaceChanged(WorkspaceItemViewModel? value)
     {
         if (_isRefreshing) return;
+        if (value != null) IsSettingsView = false;
         RefreshClips();
+    }
+
+    partial void OnIsSettingsViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowEmptyHint));
+        OnPropertyChanged(nameof(ShowClipList));
+        OnPropertyChanged(nameof(ShowClipToolbar));
+    }
+
+    partial void OnHasClipsChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowEmptyHint));
+        OnPropertyChanged(nameof(ShowClipList));
+    }
+
+    [RelayCommand]
+    private void OpenSettings() => IsSettingsView = !IsSettingsView;
+
+    partial void OnAutoCheckUpdateChanged(bool value) => SaveSettings();
+
+    [RelayCommand]
+    private Task CheckForUpdate() => CheckForUpdateAsync(silent: false);
+
+    private async Task CheckForUpdateAsync(bool silent)
+    {
+        if (IsCheckingUpdate) return;
+        IsCheckingUpdate = true;
+        UpdateStatusText ="正在检查更新…";
+        try
+        {
+            var info = await _updater.CheckAsync(CurrentVersion);
+            if (info == null)
+            {
+                if (!silent) UpdateStatusText ="未获取到发布信息";
+                return;
+            }
+
+            LatestVersion = info.LatestVersion;
+            _latestReleaseUrl = info.ReleaseUrl;
+            HasUpdate = info.IsNewer;
+            UpdateStatusText =info.IsNewer
+                ? $"发现新版本：{info.LatestVersion}"
+                : "已是最新版本";
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText =silent ? "" : $"检查失败：{ex.Message}";
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenReleasePage()
+    {
+        if (string.IsNullOrEmpty(_latestReleaseUrl)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(_latestReleaseUrl) { UseShellExecute = true });
+        }
+        catch { }
     }
 
     partial void OnIsDescendingChanged(bool value)
@@ -190,7 +277,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _settingsService.Save(new AppSettings
         {
             IsDarkMode = IsDarkMode,
-            IsListening = IsListening
+            IsListening = IsListening,
+            AutoCheckUpdate = AutoCheckUpdate
         });
     }
 
@@ -271,6 +359,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            if (IsSettingsView) IsSettingsView = false;
             RefreshWorkspaces();
             RefreshClips();
             UpdateStatus();

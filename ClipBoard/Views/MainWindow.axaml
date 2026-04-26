@@ -11,7 +11,7 @@
               Title="ClipBoard"
               Width="900" Height="600"
               MinWidth="760" MinHeight="480"
-              Icon="/Assets/avalonia-logo.ico"
+              Icon="/Assets/clipboard.ico"
               Background="Transparent"
               TransparencyLevelHint="Mica,AcrylicBlur"
               WindowStartupLocation="CenterScreen">
@@ -89,7 +89,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <ui:FontIcon Glyph="&#xE72D;" FontSize="14"
                                              VerticalAlignment="Center"/>
-                                <TextBlock Text="导出索引" VerticalAlignment="Center"/>
+                                <TextBlock Text="导出文件" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -145,67 +145,26 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Settings flyout (listening + dark mode toggles live here now) -->
+                            <!-- Settings: opens dedicated panel in main content area -->
                             <Button Grid.Column="2" Classes="toolbar-btn"
+                                    Command="{Binding OpenSettingsCommand}"
                                     ToolTip.Tip="设置"
                                     Width="32" Padding="0">
                                 <ui:FontIcon Glyph="&#xE713;" FontSize="14"/>
-                                <Button.Flyout>
-                                    <Flyout Placement="Bottom"
-                                            ShowMode="Standard">
-                                        <StackPanel>
-                                            <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                                                <StackPanel Grid.Column="0" Spacing="2"
-                                                            VerticalAlignment="Center">
-                                                    <TextBlock Text="剪贴板监听" FontSize="13"
-                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                    <TextBlock Text="自动捕获文本与图片"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextTertiaryBrush}"/>
-                                                </StackPanel>
-                                                <ToggleSwitch Grid.Column="1"
-                                                              OnContent="" OffContent=""
-                                                              IsChecked="{Binding IsListening, Mode=TwoWay}"
-                                                              VerticalAlignment="Center"
-                                                              Margin="12,0,0,0"/>
-                                            </Grid>
-
-                                            <Border Height="1"
-                                                    Background="{DynamicResource DividerBrush}"
-                                                    Margin="10,2"/>
-
-                                            <Grid Classes="settings-row" ColumnDefinitions="*,Auto">
-                                                <StackPanel Grid.Column="0" Spacing="2"
-                                                            VerticalAlignment="Center">
-                                                    <TextBlock Text="夜间模式" FontSize="13"
-                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                    <TextBlock Text="切换日间 / 夜间主题"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextTertiaryBrush}"/>
-                                                </StackPanel>
-                                                <ToggleSwitch Grid.Column="1"
-                                                              OnContent="" OffContent=""
-                                                              IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
-                                                              VerticalAlignment="Center"
-                                                              Margin="12,0,0,0"/>
-                                            </Grid>
-                                        </StackPanel>
-                                    </Flyout>
-                                </Button.Flyout>
                             </Button>
                         </Grid>
                     </Border>
 
-                    <!-- Clip cards -->
+                    <!-- Clip cards / Settings panel -->
                     <Panel>
                         <TextBlock Classes="placeholder"
                                    Text="{Binding EmptyHint}"
-                                   IsVisible="{Binding !HasClips}"/>
+                                   IsVisible="{Binding ShowEmptyHint}"/>
 
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       Padding="14,10"
-                                      IsVisible="{Binding HasClips}">
+                                      IsVisible="{Binding ShowClipList}">
                             <ItemsControl ItemsSource="{Binding Clips}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ClipItemViewModel">
@@ -258,6 +217,123 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Settings view -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Padding="20,16"
+                                      IsVisible="{Binding IsSettingsView}">
+                            <StackPanel Spacing="10" MaxWidth="640"
+                                        HorizontalAlignment="Stretch">
+                                <TextBlock Text="设置" FontSize="22" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Margin="0,0,0,8"/>
+
+                                <!-- Listening -->
+                                <Border Classes="settings-card">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0" Spacing="3"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="剪贴板监听" FontSize="14"
+                                                       FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="自动捕获文本与图片，关闭后不再记录新内容"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      OnContent="" OffContent=""
+                                                      IsChecked="{Binding IsListening, Mode=TwoWay}"
+                                                      VerticalAlignment="Center"
+                                                      Margin="16,0,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Dark mode -->
+                                <Border Classes="settings-card">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0" Spacing="3"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="夜间模式" FontSize="14"
+                                                       FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="切换日间 / 夜间主题"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      OnContent="" OffContent=""
+                                                      IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
+                                                      VerticalAlignment="Center"
+                                                      Margin="16,0,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Update -->
+                                <Border Classes="settings-card">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Spacing="3"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="自动检查更新" FontSize="14"
+                                                           FontWeight="Medium"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="启动时静默查询 GitHub Releases，发现新版本后在此提示"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1"
+                                                          OnContent="" OffContent=""
+                                                          IsChecked="{Binding AutoCheckUpdate, Mode=TwoWay}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="16,0,0,0"/>
+                                        </Grid>
+
+                                        <Border Height="1"
+                                                Background="{DynamicResource DividerBrush}"/>
+
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                            <StackPanel Grid.Column="0" Grid.Row="0"
+                                                        Orientation="Horizontal" Spacing="14">
+                                                <TextBlock FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                                    <Run Text="当前："/>
+                                                    <Run Text="{Binding CurrentVersion}"
+                                                         Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                                    <Run Text="最新："/>
+                                                    <Run Text="{Binding LatestVersion}"
+                                                         Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Grid.Row="0"
+                                                        Orientation="Horizontal" Spacing="6">
+                                                <Button Classes="toolbar-btn"
+                                                        Command="{Binding CheckForUpdateCommand}"
+                                                        IsEnabled="{Binding !IsCheckingUpdate}"
+                                                        Content="立即检查"/>
+                                                <Button Classes="toolbar-btn accent-btn"
+                                                        Command="{Binding OpenReleasePageCommand}"
+                                                        IsVisible="{Binding HasUpdate}"
+                                                        Content="前往下载页"/>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="0" Grid.ColumnSpan="2"
+                                                       Grid.Row="1"
+                                                       Text="{Binding UpdateStatusText}"
+                                                       FontSize="12"
+                                                       Margin="0,8,0,0"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                         </ScrollViewer>
                     </Panel>
                 </DockPanel>

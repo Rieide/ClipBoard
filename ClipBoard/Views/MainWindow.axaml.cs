@@ -37,6 +37,12 @@ public partial class MainWindow : AppWindow
         }
     }
 
+    private void OnWorkspaceTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm && vm.IsSettingsView)
+            vm.IsSettingsView = false;
+    }
+
     private void OnSplitterDragDelta(object? sender, VectorEventArgs e)
     {
         var grid = _mainGrid!;

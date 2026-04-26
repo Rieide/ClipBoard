@@ -97,7 +97,8 @@
                     <!-- Workspace ListBox -->
                     <ListBox Classes="ws-list"
                              ItemsSource="{Binding Workspaces}"
-                             SelectedItem="{Binding SelectedWorkspace}">
+                             SelectedItem="{Binding SelectedWorkspace}"
+                             Tapped="OnWorkspaceTapped">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:WorkspaceItemViewModel">
                                 <Grid ColumnDefinitions="14,*,Auto" Margin="0,0,2,0">
@@ -295,7 +296,7 @@
                                         <Border Height="1"
                                                 Background="{DynamicResource DividerBrush}"/>
 
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                                             <StackPanel Grid.Column="0" Grid.Row="0"
                                                         Orientation="Horizontal" Spacing="14">
                                                 <TextBlock FontSize="12"
@@ -319,13 +320,41 @@
                                                         IsEnabled="{Binding !IsCheckingUpdate}"
                                                         Content="立即检查"/>
                                                 <Button Classes="toolbar-btn accent-btn"
+                                                        Command="{Binding DownloadUpdateCommand}"
+                                                        IsVisible="{Binding ShowDownloadButton}"
+                                                        Content="下载更新"/>
+                                                <Button Classes="toolbar-btn"
+                                                        Command="{Binding PauseDownloadCommand}"
+                                                        IsVisible="{Binding ShowPauseButton}"
+                                                        Content="暂停"/>
+                                                <Button Classes="toolbar-btn accent-btn"
+                                                        Command="{Binding ResumeDownloadCommand}"
+                                                        IsVisible="{Binding ShowResumeButton}"
+                                                        Content="继续"/>
+                                                <Button Classes="toolbar-btn accent-btn"
+                                                        Command="{Binding InstallUpdateCommand}"
+                                                        IsVisible="{Binding ShowInstallButton}"
+                                                        Content="立即安装"/>
+                                                <Button Classes="toolbar-btn"
                                                         Command="{Binding OpenReleasePageCommand}"
                                                         IsVisible="{Binding HasUpdate}"
-                                                        Content="前往下载页"/>
+                                                        Content="下载页"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="0" Grid.ColumnSpan="2"
+                                                        Grid.Row="1" Spacing="4"
+                                                        Margin="0,10,0,0"
+                                                        IsVisible="{Binding ShowProgressBar}">
+                                                <ProgressBar Minimum="0" Maximum="100"
+                                                             Value="{Binding DownloadProgress}"
+                                                             Height="6"/>
+                                                <TextBlock Text="{Binding DownloadSizeText}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
                                             </StackPanel>
 
                                             <TextBlock Grid.Column="0" Grid.ColumnSpan="2"
-                                                       Grid.Row="1"
+                                                       Grid.Row="2"
                                                        Text="{Binding UpdateStatusText}"
                                                        FontSize="12"
                                                        Margin="0,8,0,0"

@@ -85,10 +85,10 @@
 
         <!-- Sidebar / surfaces (no hard right border — layered Mica handles separation) -->
         <Style Selector="Border.side-bar">
-            <Setter Property="Background" Value="{DynamicResource SideBarBgBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
         </Style>
         <Style Selector="Border.main-content">
-            <Setter Property="Background" Value="{DynamicResource MainContentBgBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
         </Style>
 
         <!-- Status bar -->

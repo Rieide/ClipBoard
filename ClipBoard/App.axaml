@@ -163,12 +163,7 @@
              Background transparent keeps the layout visually clean; hover/drag give visual feedback. -->
         <Style Selector="GridSplitter.v-splitter">
             <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="GridSplitter.v-splitter:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SubtleHoverBgBrush}"/>
-        </Style>
-        <Style Selector="GridSplitter.v-splitter:pressed">
-            <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight2}"/>
+            <Setter Property="Cursor" Value="SizeWestEast"/>
         </Style>
 
         <!-- Empty placeholder -->

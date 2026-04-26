@@ -123,7 +123,13 @@
                 </DockPanel>
             </Border>
 
-            <!-- Splitter -->
+            <!-- Static 1px divider (visual only, doesn't intercept input) -->
+            <Border Grid.Column="1" Width="1"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource DividerBrush}"
+                    IsHitTestVisible="False"/>
+
+            <!-- Splitter (transparent 6px hit target on top of divider) -->
             <GridSplitter Grid.Column="1" Classes="v-splitter"
                           ResizeDirection="Columns"
                           DragDelta="OnSplitterDragDelta"/>

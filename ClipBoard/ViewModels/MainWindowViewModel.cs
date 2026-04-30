@@ -376,12 +376,13 @@ public partial class MainWindowViewModel : ViewModelBase
         else
             clips = clips.OrderBy(c => c.CreatedAt).ToList();
 
+        var wsDir = AppPaths.GetWorkspaceDir(SelectedWorkspace.Name);
         Clips = new ObservableCollection<ClipItemViewModel>(
             clips.Select(c =>
             {
                 var preview = c.Type == "text"
                     ? (c.Content ?? "").Replace("\n", " ").Replace("\r", "")
-                    : $"[图片] {c.ImagePath}";
+                    : "";
                 if (preview.Length > 200) preview = preview[..200] + "...";
 
                 var item = new ClipItemViewModel
@@ -392,10 +393,13 @@ public partial class MainWindowViewModel : ViewModelBase
                     ImagePath = c.ImagePath,
                     SizeBytes = c.SizeBytes,
                     CreatedAt = c.CreatedAt,
-                    Preview = preview
+                    Preview = preview,
+                    FullImagePath = !string.IsNullOrEmpty(c.ImagePath)
+                        ? Path.Combine(wsDir, c.ImagePath) : null
                 };
                 item.OnDeleteRequested += OnDeleteClip;
                 item.OnCopyRequested += OnCopyClip;
+                item.RequestThumbnail();
                 return item;
             }));
 
@@ -406,6 +410,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private void OnDeleteClip(ClipItemViewModel item)
     {
         if (SelectedWorkspace == null) return;
+        if (!string.IsNullOrEmpty(item.FullImagePath))
+            ThumbnailCache.Invalidate(item.FullImagePath);
         _db.DeleteClip(SelectedWorkspace.Id, item.Id);
         RefreshClips();
         RefreshWorkspaces();

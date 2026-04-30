@@ -212,6 +212,7 @@
                                                 <TextBlock Grid.Column="0" Grid.ColumnSpan="3"
                                                            Grid.Row="1"
                                                            Text="{Binding Preview}"
+                                                           IsVisible="{Binding IsText}"
                                                            FontSize="12"
                                                            TextWrapping="Wrap"
                                                            MaxHeight="60"
@@ -219,6 +220,19 @@
                                                            LineHeight="18"
                                                            Margin="0,8,0,0"
                                                            Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                                                <Border Grid.Column="0" Grid.ColumnSpan="3"
+                                                        Grid.Row="1"
+                                                        IsVisible="{Binding IsImage}"
+                                                        Margin="0,8,0,0"
+                                                        CornerRadius="4"
+                                                        ClipToBounds="True"
+                                                        HorizontalAlignment="Left">
+                                                    <Image Source="{Binding Thumbnail}"
+                                                           MaxHeight="120"
+                                                           MaxWidth="240"
+                                                           Stretch="Uniform"/>
+                                                </Border>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

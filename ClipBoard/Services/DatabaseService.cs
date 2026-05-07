@@ -220,7 +220,8 @@ public sealed class DatabaseService
         return reader.Read();
     }
 
-    public List<Clip> ListClips(int workspaceId, int limit = 100)
+    public List<Clip> ListClips(int workspaceId, int limit = 100,
+        string? keyword = null, string? startDate = null, string? endDate = null)
     {
         var ws = GetWorkspaceById(workspaceId);
         if (ws == null) return [];
@@ -228,11 +229,29 @@ public sealed class DatabaseService
         if (!File.Exists(dbPath)) return [];
         using var conn = OpenWs(ws.Name);
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            SELECT id, type, content, image_path, size_bytes, created_at
-            FROM clips ORDER BY created_at DESC LIMIT $limit
-            """;
+
+        var sql = "SELECT id, type, content, image_path, size_bytes, created_at FROM clips WHERE 1=1";
+        // Keyword applies only to text rows; images bypass it (and are always excluded
+        // when keyword is non-empty by the type='text' guard).
+        if (!string.IsNullOrEmpty(keyword))
+        {
+            sql += " AND type = 'text' AND content LIKE $kw";
+            cmd.Parameters.AddWithValue("$kw", "%" + keyword + "%");
+        }
+        if (!string.IsNullOrEmpty(startDate))
+        {
+            sql += " AND created_at >= $start";
+            cmd.Parameters.AddWithValue("$start", startDate);
+        }
+        if (!string.IsNullOrEmpty(endDate))
+        {
+            sql += " AND created_at <= $end";
+            cmd.Parameters.AddWithValue("$end", endDate);
+        }
+        sql += " ORDER BY created_at DESC LIMIT $limit";
         cmd.Parameters.AddWithValue("$limit", limit);
+        cmd.CommandText = sql;
+
         var list = new List<Clip>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -26,16 +27,18 @@ public partial class MainWindowViewModel : ViewModelBase
     private CancellationTokenSource? _downloadCts;
     private string? _latestDownloadUrl;
 
+    private static LocalizationService Loc => LocalizationService.Instance;
+
     [ObservableProperty] private ObservableCollection<WorkspaceItemViewModel> _workspaces = [];
     [ObservableProperty] private WorkspaceItemViewModel? _selectedWorkspace;
-    [ObservableProperty] private string _statusText = "就绪";
+    [ObservableProperty] private string _statusText = "";
     [ObservableProperty] private bool _isListening = true;
-    [ObservableProperty] private string _listeningIndicator = "● 监听中";
+    [ObservableProperty] private string _listeningIndicator = "";
     [ObservableProperty] private bool _isDarkMode;
     [ObservableProperty] private ObservableCollection<ClipItemViewModel> _clips = [];
     [ObservableProperty] private bool _isDescending = true;
-    [ObservableProperty] private string _sortIcon = "从新到旧";
-    [ObservableProperty] private string _emptyHint = "选择一个工作区以查看记录";
+    [ObservableProperty] private string _sortIcon = "";
+    [ObservableProperty] private string _emptyHint = "";
     [ObservableProperty] private bool _hasClips;
     [ObservableProperty] private bool _isSettingsView;
 
@@ -51,6 +54,24 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private double _downloadProgress;
     [ObservableProperty] private string _downloadSizeText = "";
     private string? _latestReleaseUrl;
+    private string _lastUpdateStatusKey = "";
+    private object[] _lastUpdateStatusArgs = [];
+
+    [ObservableProperty] private bool _minimizeToTray = true;
+    [ObservableProperty] private string _hotKeyDisplay = "";
+    private uint _hotKeyVk;
+    private uint _hotKeyMods;
+    public uint HotKeyVk => _hotKeyVk;
+    public uint HotKeyMods => _hotKeyMods;
+
+    [ObservableProperty] private string _searchKeyword = "";
+    [ObservableProperty] private DateTimeOffset? _filterStart;
+    [ObservableProperty] private DateTimeOffset? _filterEnd;
+    [ObservableProperty] private bool _showFilters;
+
+    [ObservableProperty] private string _language = "zh-CN";
+    [ObservableProperty] private List<LanguageOption> _languageOptions = [];
+    [ObservableProperty] private LanguageOption? _selectedLanguage;
 
     public bool ShowDownloadButton => HasUpdate && !IsDownloading && !IsPaused && !IsDownloadComplete;
     public bool ShowPauseButton => IsDownloading;
@@ -77,6 +98,18 @@ public partial class MainWindowViewModel : ViewModelBase
         IsDarkMode = settings.IsDarkMode;
         IsListening = settings.IsListening;
         AutoCheckUpdate = settings.AutoCheckUpdate;
+        MinimizeToTray = settings.MinimizeToTray;
+        _hotKeyVk = settings.HotKeyVk;
+        _hotKeyMods = settings.HotKeyMods;
+
+        var lang = string.IsNullOrEmpty(settings.Language) ? "zh-CN" : settings.Language;
+        Loc.SetLanguage(lang);
+        Language = lang;
+        RefreshLanguageOptions();
+        StatusText = Loc["status.ready"];
+        ListeningIndicator = Loc["status.listening"];
+        SortIcon = Loc["sort.desc"];
+        HotKeyDisplay = string.IsNullOrEmpty(settings.HotKeyDisplay) ? Loc["settings.hotkey.unset"] : settings.HotKeyDisplay;
 
         _themeService.ApplyTheme(IsDarkMode);
 
@@ -92,11 +125,11 @@ public partial class MainWindowViewModel : ViewModelBase
         if (IsListening)
         {
             _watcher.Start();
-            ListeningIndicator = "● 监听中";
+            ListeningIndicator = Loc["status.listening"];
         }
         else
         {
-            ListeningIndicator = "○ 已暂停";
+            ListeningIndicator = Loc["status.paused"];
         }
 
         RefreshWorkspaces();
@@ -104,6 +137,41 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (AutoCheckUpdate)
             _ = CheckForUpdateAsync(silent: true);
+    }
+
+    partial void OnLanguageChanged(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        Loc.SetLanguage(value);
+        RefreshLocalizedDisplay();
+        SaveSettings();
+    }
+
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
+    {
+        if (value == null || value.Code == Language) return;
+        Language = value.Code;
+    }
+
+    private void RefreshLanguageOptions()
+    {
+        var available = Loc.GetAvailableLanguages();
+        LanguageOptions = available.Select(kvp => new LanguageOption { Code = kvp.Key, Display = kvp.Value }).ToList();
+        SelectedLanguage = LanguageOptions.FirstOrDefault(o => o.Code == Language);
+    }
+
+    private void RefreshLocalizedDisplay()
+    {
+        StatusText = Loc["status.ready"];
+        ListeningIndicator = IsListening ? Loc["status.listening"] : Loc["status.paused"];
+        SortIcon = IsDescending ? Loc["sort.desc"] : Loc["sort.asc"];
+        HotKeyDisplay = _hotKeyVk == 0 ? Loc["settings.hotkey.unset"] : HotKeyDisplay;
+        if (!string.IsNullOrEmpty(_lastUpdateStatusKey))
+            UpdateStatusText = _lastUpdateStatusArgs.Length > 0
+                ? Loc.Format(_lastUpdateStatusKey, _lastUpdateStatusArgs)
+                : Loc[_lastUpdateStatusKey];
+        RefreshClips();
+        UpdateStatus();
     }
 
     partial void OnIsDarkModeChanged(bool value)
@@ -115,7 +183,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsListeningChanged(bool value)
     {
-        ListeningIndicator = value ? "● 监听中" : "○ 已暂停";
+        ListeningIndicator = value ? Loc["status.listening"] : Loc["status.paused"];
         if (_watcher == null) return;
         if (value)
             _watcher.Start();
@@ -163,6 +231,14 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnAutoCheckUpdateChanged(bool value) => SaveSettings();
 
+    private void SetUpdateStatus(string key, params object[] args)
+    {
+        _lastUpdateStatusKey = key;
+        _lastUpdateStatusArgs = args;
+        UpdateStatusText = string.IsNullOrEmpty(key) ? "" :
+            args.Length > 0 ? Loc.Format(key, args) : Loc[key];
+    }
+
     [RelayCommand]
     private Task CheckForUpdate() => CheckForUpdateAsync(silent: false);
 
@@ -170,13 +246,13 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (IsCheckingUpdate) return;
         IsCheckingUpdate = true;
-        UpdateStatusText ="正在检查更新…";
+        SetUpdateStatus("settings.update.checking");
         try
         {
             var info = await _updater.CheckAsync(CurrentVersion);
             if (info == null)
             {
-                if (!silent) UpdateStatusText ="未获取到发布信息";
+                if (!silent) SetUpdateStatus("settings.update.no_info");
                 return;
             }
 
@@ -184,15 +260,17 @@ public partial class MainWindowViewModel : ViewModelBase
             _latestReleaseUrl = info.ReleaseUrl;
             _latestDownloadUrl = info.DownloadUrl;
             HasUpdate = info.IsNewer;
-            UpdateStatusText = info.IsNewer
-                ? $"发现新版本：{info.LatestVersion}"
-                : "已是最新版本";
+            if (info.IsNewer)
+                SetUpdateStatus("settings.update.new_version", info.LatestVersion);
+            else
+                SetUpdateStatus("settings.update.latest_version");
 
             ReconcilePending(info);
         }
         catch (Exception ex)
         {
-            UpdateStatusText =silent ? "" : $"检查失败：{ex.Message}";
+            if (!silent) SetUpdateStatus("settings.update.check_error", ex.Message);
+            else SetUpdateStatus("");
         }
         finally
         {
@@ -219,7 +297,7 @@ public partial class MainWindowViewModel : ViewModelBase
             IsPaused = false;
             DownloadProgress = 100;
             DownloadSizeText = $"{FormatSize(pending.Total)} / {FormatSize(pending.Total)}";
-            UpdateStatusText = "已下载完成，可立即安装";
+            SetUpdateStatus("settings.update.download_complete");
             PromptInstall();
         }
         else
@@ -227,7 +305,7 @@ public partial class MainWindowViewModel : ViewModelBase
             IsPaused = true;
             DownloadProgress = pending.Total > 0 ? 100.0 * size / pending.Total : 0;
             DownloadSizeText = $"{FormatSize(size)} / {FormatSize(pending.Total)}";
-            UpdateStatusText = "下载已暂停，可继续";
+            SetUpdateStatus("settings.update.download_paused");
         }
     }
 
@@ -249,7 +327,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (string.IsNullOrEmpty(_latestDownloadUrl) || string.IsNullOrEmpty(LatestVersion) ||
             LatestVersion == "—")
         {
-            UpdateStatusText = "未找到可下载的安装包";
+            SetUpdateStatus("settings.update.no_package");
             return;
         }
 
@@ -260,7 +338,7 @@ public partial class MainWindowViewModel : ViewModelBase
         IsDownloading = true;
         IsPaused = false;
         IsDownloadComplete = false;
-        UpdateStatusText = "正在下载…";
+        SetUpdateStatus("settings.update.downloading");
 
         var progress = new Progress<DownloadProgress>(p =>
         {
@@ -274,20 +352,20 @@ public partial class MainWindowViewModel : ViewModelBase
             IsDownloading = false;
             IsDownloadComplete = true;
             DownloadProgress = 100;
-            UpdateStatusText = "下载完成，可立即安装";
+            SetUpdateStatus("settings.update.downloaded");
             PromptInstall();
         }
         catch (OperationCanceledException)
         {
             IsDownloading = false;
             IsPaused = true;
-            UpdateStatusText = "下载已暂停";
+            SetUpdateStatus("settings.update.cancelled");
         }
         catch (Exception ex)
         {
             IsDownloading = false;
             IsPaused = true;
-            UpdateStatusText = $"下载失败：{ex.Message}";
+            SetUpdateStatus("settings.update.download_error", ex.Message);
         }
     }
 
@@ -295,7 +373,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private void InstallUpdate()
     {
         if (!IsDownloadComplete) return;
-        ShowConfirmDialog("安装将关闭当前程序并替换为新版本，是否继续？", () =>
+        ShowConfirmDialog(Loc["settings.update.install_prompt"], () =>
         {
             try
             {
@@ -306,12 +384,12 @@ public partial class MainWindowViewModel : ViewModelBase
                 }
                 else
                 {
-                    UpdateStatusText = "安装启动失败：找不到安装包";
+                    SetUpdateStatus("settings.update.install_fail_not_found");
                 }
             }
             catch (Exception ex)
             {
-                UpdateStatusText = $"安装失败：{ex.Message}";
+                SetUpdateStatus("settings.update.install_fail", ex.Message);
             }
         });
     }
@@ -321,7 +399,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (ConfirmRequested == null) return;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            ShowConfirmDialog($"新版本 {LatestVersion} 已下载完成，是否立即安装？", () =>
+            ShowConfirmDialog(Loc.Format("settings.update.install_prompt_new", LatestVersion), () =>
             {
                 if (UpdateDownloader.LaunchInstaller())
                 {
@@ -353,7 +431,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsDescendingChanged(bool value)
     {
-        SortIcon = value ? "从新到旧" : "从旧到新";
+        SortIcon = value ? Loc["sort.desc"] : Loc["sort.asc"];
         RefreshClips();
     }
 
@@ -365,12 +443,16 @@ public partial class MainWindowViewModel : ViewModelBase
         if (SelectedWorkspace == null)
         {
             Clips = [];
-            EmptyHint = "选择一个工作区以查看记录";
+            EmptyHint = Loc["status.no_workspace"];
             HasClips = false;
             return;
         }
 
-        var clips = _db.ListClips(SelectedWorkspace.Id, 200);
+        var keyword = string.IsNullOrWhiteSpace(SearchKeyword) ? null : SearchKeyword.Trim();
+        var startStr = FilterStart?.LocalDateTime.ToString("yyyy-MM-ddT00:00:00");
+        var endStr = FilterEnd?.LocalDateTime.ToString("yyyy-MM-ddT23:59:59");
+
+        var clips = _db.ListClips(SelectedWorkspace.Id, 200, keyword, startStr, endStr);
         if (IsDescending)
             clips = clips.OrderByDescending(c => c.CreatedAt).ToList();
         else
@@ -403,7 +485,15 @@ public partial class MainWindowViewModel : ViewModelBase
                 return item;
             }));
 
-        EmptyHint = Clips.Count == 0 ? "此工作区暂无记录" : "";
+        if (Clips.Count == 0)
+        {
+            bool hasFilter = !string.IsNullOrEmpty(keyword) || FilterStart != null || FilterEnd != null;
+            EmptyHint = hasFilter ? Loc["status.no_results"] : Loc["status.empty_workspace"];
+        }
+        else
+        {
+            EmptyHint = "";
+        }
         HasClips = Clips.Count > 0;
     }
 
@@ -431,7 +521,7 @@ public partial class MainWindowViewModel : ViewModelBase
                             ? desktop.MainWindow : null);
                     if (tl?.Clipboard != null)
                         await tl.Clipboard.SetTextAsync(item.Content);
-                    StatusText = $"已复制文本（#{item.Id}）";
+                    StatusText = Loc.Format("status.copy_text", item.Id);
                 }
                 else if (item.Type == "image" && !string.IsNullOrEmpty(item.ImagePath))
                 {
@@ -442,12 +532,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
                     var data = await File.ReadAllBytesAsync(fullPath);
                     NativeClipboard.SetImage(data);
-                    StatusText = $"已复制图片（#{item.Id}）";
+                    StatusText = Loc.Format("status.copy_image", item.Id);
                 }
             }
             catch (Exception ex)
             {
-                StatusText = $"复制失败：{ex.Message}";
+                StatusText = Loc.Format("status.copy_error", ex.Message);
             }
         });
     }
@@ -458,14 +548,56 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             IsDarkMode = IsDarkMode,
             IsListening = IsListening,
-            AutoCheckUpdate = AutoCheckUpdate
+            AutoCheckUpdate = AutoCheckUpdate,
+            MinimizeToTray = MinimizeToTray,
+            HotKeyVk = _hotKeyVk,
+            HotKeyMods = _hotKeyMods,
+            HotKeyDisplay = _hotKeyVk == 0 ? "" : HotKeyDisplay,
+            Language = Language
         });
+    }
+
+    public event Action<uint, uint>? HotKeyChanged;
+    public event Action? OpenHotKeyRecorderRequested;
+
+    [RelayCommand]
+    private void RecordHotKey() => OpenHotKeyRecorderRequested?.Invoke();
+
+    public void SetHotKey(uint vk, uint mods, string display)
+    {
+        _hotKeyVk = vk;
+        _hotKeyMods = mods;
+        HotKeyDisplay = vk == 0 ? Loc["settings.hotkey.unset"] : display;
+        SaveSettings();
+        HotKeyChanged?.Invoke(vk, mods);
+    }
+
+    [RelayCommand]
+    private void ClearHotKey() => SetHotKey(0, 0, "");
+
+    partial void OnMinimizeToTrayChanged(bool value) => SaveSettings();
+    partial void OnSearchKeywordChanged(string value) => RefreshClips();
+    partial void OnFilterStartChanged(DateTimeOffset? value) => RefreshClips();
+    partial void OnFilterEndChanged(DateTimeOffset? value) => RefreshClips();
+
+    [RelayCommand]
+    private void ToggleFilters() => ShowFilters = !ShowFilters;
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        SearchKeyword = "";
+        FilterStart = null;
+        FilterEnd = null;
     }
 
     [RelayCommand]
     private void NewWorkspace()
     {
-        ShowInputDialog("新建存储区", "存储区名称", name =>
+        ShowInputDialog(
+            Loc["dialog.new_workspace_title"],
+            Loc["dialog.new_workspace_prompt"],
+            name =>
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             name = name.Trim();
@@ -489,7 +621,10 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (SelectedWorkspace == null) return;
         var oldName = SelectedWorkspace.Name;
-        ShowInputDialog("重命名", $"重命名名称", newName =>
+        ShowInputDialog(
+            Loc["dialog.rename_title"],
+            Loc["dialog.rename_prompt"],
+            newName =>
         {
             if (string.IsNullOrWhiteSpace(newName)) return;
             _db.RenameWorkspace(oldName, newName.Trim());
@@ -503,7 +638,9 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (SelectedWorkspace == null) return;
         var name = SelectedWorkspace.Name;
-        ShowConfirmDialog($"确定删除存储区 '{name}'？\n所有条目和文件将被永久删除。", () =>
+        ShowConfirmDialog(
+            Loc.Format("dialog.delete_confirm", name),
+            () =>
         {
             _db.DeleteWorkspace(name);
             RefreshWorkspaces();
@@ -527,11 +664,11 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             var path = _exporter.ExportIndex(SelectedWorkspace.Name);
-            StatusText = $"索引已导出到：{path}";
+            StatusText = Loc.Format("status.export_success", path);
         }
         catch (Exception ex)
         {
-            StatusText = $"导出失败：{ex.Message}";
+            StatusText = Loc.Format("status.export_error", ex.Message);
         }
     }
 
@@ -582,13 +719,13 @@ public partial class MainWindowViewModel : ViewModelBase
         if (active != null)
         {
             var clips = _db.ListClips(active.Id, 1);
-            var last = clips.Count > 0 ? clips[0].CreatedAt : "无";
+            var last = clips.Count > 0 ? clips[0].CreatedAt : Loc["status.last_clip_none"];
             var type = clips.Count > 0 ? clips[0].Type : "";
-            StatusText = $"当前 active = {active.Name}  |  最后剪贴：{last} ({type})";
+            StatusText = Loc.Format("status.bar_format", active.Name, last, type);
         }
         else
         {
-            StatusText = "无 active 存储区";
+            StatusText = Loc["status.no_active_workspace"];
         }
     }
 

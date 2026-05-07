@@ -1,5 +1,32 @@
 # ClipBoard 版本说明
 
+## v0.1.3
+
+发布日期：2026-05-07
+
+### 新增
+
+- **多语言支持**：8 种语言界面，设置页下拉菜单即时切换，无需重启
+  - 中文（zh-CN）、English（en-US）、日本語（ja-JP）、Deutsch（de-DE）
+  - Italiano（it-IT）、Français（fr-FR）、Español（es-ES）、Русский（ru-RU）
+- 基于 JSON 键值对的本地化系统，新增语言仅需在 `localization/` 下放置 `*.json` 文件即可自动发现
+- `LocExtension` 标记扩展：XAML 中 `{loc:Loc Key=workspace.title}` 语法，语言切换时全 UI 即时刷新
+
+### 架构
+
+- `LocalizationService`：单例 Singleton，JSON 加载 → `Dictionary<string, string>` 索引器，`INotifyPropertyChanged` 驱动全 UI 刷新
+- `LocExtension`：Avalonia `MarkupExtension`，弱引用订阅语言变更事件，绕过编译绑定限制实现运行时 XAML 字符串替换
+- `LanguageOption` DTO：驱动设置页 ComboBox 语言列表
+
+### 变更
+
+- 全部用户可见字符串从硬编码中文迁移至本地化系统（~45 处 C# 代码 + ~40 处 XAML 绑定）
+- 设置面板新增"语言"下拉框卡片
+- 托盘菜单（NativeMenu）标题程序化本地化，跟随语言切换更新
+- 更新状态文本支持语言切换重翻译（`SetUpdateStatus` 键追踪机制）
+
+---
+
 ## v0.1.2
 
 发布日期：2026-04-30

@@ -16,7 +16,7 @@ public static class NativeClipboard
         var dibv5 = BuildDibV5FromPng(pngBytes);
 
         if (!NativeMethods.OpenClipboard(IntPtr.Zero))
-            throw new InvalidOperationException("无法打开剪贴板");
+            throw new InvalidOperationException(LocalizationService.Instance["error.clipboard_open"]);
         try
         {
             NativeMethods.EmptyClipboard();
